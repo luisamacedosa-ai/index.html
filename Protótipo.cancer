@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>IA Prev Premium - Jornada de Cuidado</title>
+    <style>
+        /* DESIGN SYSTEM PREMIUM */
+        :root {
+            --primary: #0f172a; --accent: #2563eb; --success: #10b981; --danger: #ef4444;
+            --bg: #f8fafc; --text-main: #1e293b; --text-muted: #64748b;
+        }
+
+        body { font-family: 'Inter', sans-serif; background: var(--bg); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-main); }
+        .container { width: 100%; max-width: 480px; }
+        .card { background: white; border-radius: 32px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.08); overflow: hidden; border: 1px solid #e2e8f0; transition: 0.4s; }
+        
+        .progress-bg { height: 6px; background: #f1f5f9; width: 100%; }
+        #bar { height: 100%; background: var(--accent); width: 5%; transition: 0.6s; }
+        
+        .content { padding: 40px; text-align: center; }
+        .hidden { display: none; opacity: 0; }
+        .visible { display: block; opacity: 1; }
+
+        h1 { font-size: 24px; font-weight: 800; color: var(--primary); margin-bottom: 12px; }
+        h2 { font-size: 19px; font-weight: 700; margin-bottom: 24px; }
+        p { font-size: 15px; color: var(--text-muted); line-height: 1.6; }
+
+        /* BOTÕES */
+        .btn-option { width: 100%; padding: 18px; margin-bottom: 12px; border: 1.5px solid #f1f5f9; border-radius: 18px; font-weight: 600; cursor: pointer; background: white; text-align: left; transition: 0.2s; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; }
+        .btn-option:hover { border-color: var(--accent); background: #f8faff; transform: translateX(5px); }
+        .btn-primary { background: var(--primary); color: white; width: 100%; padding: 20px; border-radius: 20px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; margin-top: 15px; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 15px rgba(15,23,42,0.2); }
+
+        /* GATILHO DE IMPACTO */
+        .impact-box { background: #fff1f2; padding: 24px; border-radius: 24px; border: 1px solid #fecaca; margin: 24px 0; text-align: left; }
+        .cure-stat { font-size: 38px; font-weight: 900; color: var(--success); display: block; }
+        .family-msg { font-size: 14px; color: #991b1b; font-weight: 600; line-height: 1.5; margin-top: 8px; }
+
+        /* AGENDAMENTO FACILITADO */
+        .booking-option { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 20px; padding: 20px; margin-bottom: 12px; text-align: left; cursor: pointer; transition: 0.2s; position: relative; }
+        .booking-option:hover { border-color: var(--accent); background: white; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .tag { position: absolute; top: 15px; right: 15px; background: #dcfce7; color: #15803d; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 99px; }
+
+        /* DASHBOARD */
+        .dashboard { max-width: 800px !important; text-align: left !important; padding: 40px; }
+        .grid-dash { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="patient-view" class="card">
+            <div class="progress-bg"><div id="bar"></div></div>
+            <div class="content">
+                
+                <div id="s0" class="visible">
+                    <div style="font-size: 48px; margin-bottom: 20px;">🛡️</div>
+                    <h1>Radar de Longevidade</h1>
+                    <p>Muitos homens ignoram sinais silenciosos. Este teste de 60 segundos pode ser o minuto mais importante do seu ano.</p>
+                    <button class="btn-primary" onclick="next(1)">Iniciar Avaliação Inteligente</button>
+                </div>
+
+                <div id="s1" class="hidden">
+                    <h2>Qual sua idade?</h2>
+                    <button class="btn-option" onclick="save('age', 55); next(2)">Acima de 50 anos <span>→</span></button>
+                    <button class="btn-option" onclick="save('age', 45); next(2)">40 a 50 anos <span>→</span></button>
+                </div>
+                <div id="s2" class="hidden">
+                    <h2>Histórico familiar (pai/irmão)?</h2>
+                    <button class="btn-option" onclick="save('family', true); next(3)">Sim, possui histórico <span>→</span></button>
+                    <button class="btn-option" onclick="save('family', false); next(3)">Não / Desconheço <span>→</span></button>
+                </div>
+                <div id="s3" class="hidden">
+                    <h2>Sente algum desconforto urinário?</h2>
+                    <button class="btn-option" onclick="save('symptom', true); next(4)">Sim, ocasionalmente <span>→</span></button>
+                    <button class="btn-option" onclick="save('symptom', false); next(4)">Não, tudo normal <span>→</span></button>
+                </div>
+
+                <div id="s4" class="hidden">
+                    <div id="score-display" style="font-size: 72px; font-weight: 900; letter-spacing: -4px;">--</div>
+                    <h2>Score de Proteção</h2>
+                    
+                    <div id="impact-area" class="impact-box">
+                        <span class="cure-stat">95% de Cura</span>
+                        <div class="family-msg" id="impact-text"></div>
+                    </div>
+                    <button class="btn-primary" onclick="next(5)">Garantir minha Prevenção</button>
+                </div>
+
+                <div id="s5" class="hidden">
+                    <h2 style="margin-bottom: 8px;">Caminho de Cuidado</h2>
+                    <p style="margin-bottom: 24px;">Escolha a forma mais confortável para você cuidar da sua saúde agora:</p>
+                    
+                    <div class="booking-option" onclick="finish()">
+                        <div class="tag">MAIS DISCRETO</div>
+                        <strong style="display:block; margin-bottom:4px;">Exame PSA em Casa</strong>
+                        <span style="font-size: 12px; color: var(--text-muted);">Enviamos um enfermeiro ao seu endereço. Privacidade total.</span>
+                    </div>
+
+                    <div class="booking-option" onclick="finish()">
+                        <div class="tag">AGORA</div>
+                        <strong style="display:block; margin-bottom:4px;">Teleorientação Imediata</strong>
+                        <span style="font-size: 12px; color: var(--text-muted);">Fale com um urologista via vídeo para tirar dúvidas hoje.</span>
+                    </div>
+
+                    <div class="booking-option" onclick="finish()">
+                        <strong style="display:block; margin-bottom:4px;">Consulta Especializada</strong>
+                        <span style="font-size: 12px; color: var(--text-muted);">Agendamento prioritário em rede credenciada próxima.</span>
+                    </div>
+                </div>
+
+                <div id="s6" class="hidden">
+                    <div style="font-size: 48px; margin-bottom: 20px;">✅</div>
+                    <h1>Caminho Liberado</h1>
+                    <p>O plano de saúde recebeu sua escolha. Nossa equipe entrará em contato em breve para confirmar os detalhes.</p>
+                    <button class="btn-primary" onclick="showDashboard()" style="background: #e2e8f0; color: #1e293b;">Ver Dashboard Estratégico</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboard-view" class="card dashboard hidden">
+            <h1>Inteligência Preventiva</h1>
+            <div class="grid-dash">
+                <div style="background: #f8fafc; padding: 20px; border-radius: 20px; border: 1px solid #e2e8f0;">
+                    <small style="font-weight:800; color: #64748b; font-size: 10px;">CONVERSÃO DE GATILHO</small>
+                    <div style="font-size: 24px; font-weight: 900; margin-top: 5px;">94% Agendou</div>
+                </div>
+                <div style="background: #f8fafc; padding: 20px; border-radius: 20px; border: 1px solid #e2e8f0;">
+                    <small style="font-weight:800; color: #64748b; font-size: 10px;">STATUS DA IA</small>
+                    <div id="dash-status" style="font-size: 24px; font-weight: 900; margin-top: 5px;">--</div>
+                </div>
+            </div>
+            <div style="background: #eff6ff; padding: 20px; border-radius: 20px;">
+                <strong style="color: var(--accent); font-size: 14px;">Análise Financeira:</strong>
+                <p style="font-size: 13px; color: var(--text-main); margin-top:8px;">O modelo de agendamento em casa (PSA Home) reduziu a barreira do preconceito, gerando uma economia projetada de <strong>R$ 138.400,00</strong> por detecção precoce neste perfil.</p>
+            </div>
+            <button class="btn-primary" onclick="location.reload()" style="background: #1e293b;">Reiniciar Simulação</button>
+        </div>
+    </div>
+
+    <script>
+        let data = {};
+        function save(k, v) { data[k] = v; }
+
+        function next(s) {
+            for(let i=0; i<=6; i++) { 
+                let el = document.getElementById('s'+i);
+                if(el) { el.classList.remove('visible'); el.classList.add('hidden'); }
+            }
+            let current = document.getElementById('s'+s);
+            current.classList.remove('hidden');
+            setTimeout(() => current.classList.add('visible'), 50);
+            
+            document.getElementById('bar').style.width = (s * 16.6) + "%";
+            if(s === 4) runIA();
+        }
+
+        function runIA() {
+            let score = 100;
+            if(data.family) score -= 40;
+            if(data.age > 50) score -= 10;
+            if(data.symptom) score -= 20;
+
+            const val = document.getElementById('score-display');
+            const txt = document.getElementById('impact-text');
+            const box = document.getElementById('impact-area');
+            const dStatus = document.getElementById('dash-status');
+
+            val.innerText = score + "%";
+            
+            if(score < 70) {
+                val.style.color = "var(--danger)";
+                box.style.background = "#fff1f2";
+                txt.innerHTML = "É a chance de cura quando o diagnóstico acontece cedo. <br><br><strong>Atenção:</strong> Seu perfil indica que o tempo é seu maior aliado. Não deixe o medo tirar de você o futuro com quem você ama.";
+                dStatus.innerText = "🔴 CRÍTICO"; dStatus.style.color = "var(--danger)";
+            } else {
+                val.style.color = "var(--success)";
+                box.style.background = "#ecfdf5";
+                box.style.borderColor = "#a7f3d0";
+                txt.innerHTML = "Dos homens que descobrem cedo, vivem com plenitude. <br><br><strong>Fique tranquilo:</strong> Seus indicadores são bons. Mas a prevenção é o que garante essa paz de espírito.";
+                dStatus.innerText = "🟢 ESTÁVEL"; dStatus.style.color = "var(--success)";
+            }
+        }
+
+        function finish() { next(6); }
+
+        function showDashboard() {
+            document.getElementById('patient-view').style.display = 'none';
+            document.getElementById('dashboard-view').classList.remove('hidden');
+            document.getElementById('dashboard-view').classList.add('visible');
+        }
+    </script>
+</body>
+</html>
